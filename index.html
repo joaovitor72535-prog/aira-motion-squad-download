@@ -6,10 +6,30 @@
   <meta name="theme-color" content="#080808">
   <meta name="description" content="Página de download do Squad Aira Motion para OpenBot.">
   <title>Squad Aira Motion | Download</title>
+  <link rel="preload" href="./archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./hands.webp" as="image">
+  <script>
+    // A abertura só cobre a página quando há JavaScript e movimento liberado; se algo falhar, ela some sozinha.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('loading');
+      setTimeout(function () {
+        if (window.airaReady) return;
+        document.documentElement.classList.remove('loading');
+      }, 7000);
+    }
+  </script>
   <style>
+    @font-face {
+      font-family: "Archivo Variable";
+      src: url("./archivo-latin-standard-normal.woff2") format("woff2");
+      font-weight: 100 900;
+      font-stretch: 62% 125%;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
-      font-family: system-ui, sans-serif;
+      font-family: "Archivo Variable", system-ui, sans-serif;
       background: #080808;
       color: #f7f7f7;
     }
@@ -25,49 +45,85 @@
       isolation: isolate;
     }
 
-    body::before {
-      content: "";
+    .dots-bg { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    .intro { display: none; }
+    .loading .intro { display: block; position: fixed; z-index: 10; inset: 0; cursor: pointer; background: #080808; }
+    .loading .intro.live { background: none; }
+    .loading, .loading body { overflow: hidden; }
+    .intro canvas { display: block; width: 100%; height: 100%; }
+    .intro span {
       position: absolute;
-      z-index: -1;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle, #ffffff32 0.85px, transparent 1.25px) center / 9px 9px;
-      mask-image: radial-gradient(ellipse at 50% 18%, #000 0%, #0008 44%, transparent 80%);
+      left: 0;
+      right: 0;
+      top: 70%;
+      text-align: center;
+      font: 13px/1 ui-monospace, Consolas, monospace;
+      letter-spacing: .12em;
+      color: #d0d0d0;
+      transition: opacity .2s;
     }
+    .intro.opening span { opacity: 0; }
+
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     main {
       width: min(100% - 40px, 920px);
-      padding-block: clamp(40px, 8vh, 94px);
+      padding-block: clamp(14px, 2.6vh, 50px) clamp(24px, 4vh, 60px);
     }
 
-    header { text-align: center; margin-bottom: clamp(26px, 5vh, 46px); }
+    header { text-align: center; margin-bottom: clamp(20px, 3.4vh, 42px); }
 
-    .brand {
-      display: block;
-      width: clamp(100px, 14vw, 154px);
-      height: auto;
-      margin: 0 auto 19px;
-      filter: brightness(0) invert(1);
-    }
+    .eyes { position: relative; height: clamp(150px, 25vh, 270px); max-width: 640px; margin: 0 auto; }
+    .eyes canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; cursor: pointer; touch-action: manipulation; }
+    .eyes img { position: absolute; inset: 0; margin: auto; width: 62%; height: auto; filter: brightness(0) invert(1); }
+    .eyes.is-3d canvas { display: block; }
+    .eyes.is-3d img { display: none; }
 
     h1 {
       margin: 0;
-      font-size: clamp(31px, 6.7vw, 72px);
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: -.068em;
+      font-size: clamp(40px, min(7.4vw, 11vh), 92px);
+      font-weight: 790;
+      font-variation-settings: "wdth" 94, "wght" 790;
+      line-height: 1.02;
+      letter-spacing: -.035em;
       text-transform: uppercase;
+      white-space: nowrap;
+      perspective: 700px;
+      display: flex;
+      justify-content: center;
+      gap: .24em;
+      cursor: default;
     }
+    .break { display: none; }
+    .word { display: inline-block; transform-style: preserve-3d; }
+    .letter { display: inline-block; transform-origin: 50% 80%; will-change: transform; }
 
-    header p { margin: 14px 0 0; color: #b7b7b7; font-size: clamp(14px, 2vw, 17px); }
+    .tag { margin: 10px 0 0; color: #b7b7b7; font-size: clamp(14px, 2vw, 17px); }
 
     .download-panel {
+      position: relative;
       overflow: hidden;
       border: 1px solid #303030;
       border-radius: 25px;
       background: #101010;
       box-shadow: 0 24px 75px #000a, inset 0 1px #ffffff08;
     }
+
+    /* luz que segue o mouse na borda e no painel */
+    .download-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--lit, 0);
+      transition: opacity .3s;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0), #ffffff17, transparent 70%);
+      box-shadow: inset 0 0 0 1px #ffffff1c;
+    }
+    .loading .download-panel { opacity: 0; translate: 0 60px; }
+    .shown .download-panel { opacity: 1; translate: 0 0; transition: opacity .7s .35s, translate .9s .35s cubic-bezier(.16, 1, .3, 1); }
 
     .panel-bar {
       min-height: 49px;
@@ -91,12 +147,14 @@
       position: relative;
       display: grid;
       place-items: center;
-      height: clamp(195px, 33vh, 320px);
+      height: clamp(180px, 25.5vh, 300px);
       overflow: hidden;
       background: #0e0e10;
     }
 
     .crew-video {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
       height: 100%;
@@ -107,7 +165,7 @@
     .scene-pause {
       position: absolute;
       right: 10px;
-      bottom: 10px;
+      top: 10px;
       min-width: 44px;
       min-height: 44px;
       padding: 0;
@@ -126,7 +184,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 22px;
-      padding: clamp(20px, 4vw, 36px);
+      padding: clamp(18px, 2.8vh, 32px) clamp(20px, 4vw, 36px);
       border-top: 1px solid #282828;
     }
 
@@ -144,7 +202,7 @@
       border-radius: 999px;
       color: #151515;
       background: #f1f1f1;
-      font: 700 14px/1.2 system-ui, sans-serif;
+      font: 700 14px/1.2 "Archivo Variable", system-ui, sans-serif;
       text-decoration: none;
       white-space: nowrap;
     }
@@ -155,11 +213,11 @@
 
     @media (max-width: 580px) {
       main { width: min(100% - 32px, 920px); }
-      .brand { margin-bottom: 16px; }
+      h1 { flex-wrap: wrap; font-size: clamp(38px, 14vw, 76px); row-gap: 0; }
+      .break { display: block; flex-basis: 100%; height: 0; }
       .download-panel { border-radius: 20px; }
       .panel-info { flex-direction: column; align-items: stretch; gap: 16px; }
       .stage { height: clamp(180px, 49vw, 240px); }
-      .scene-pause { bottom: 6px; right: 7px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -168,11 +226,16 @@
   </style>
 </head>
 <body>
+  <div class="intro" id="intro" aria-hidden="true"><canvas></canvas><span>0%</span></div>
+  <canvas class="dots-bg" aria-hidden="true"></canvas>
   <main>
     <header>
-      <img class="brand" src="./aira-eyes.png" width="718" height="304" alt="">
-      <h1>Squad Aira Motion</h1>
-      <p>Pacote de agentes criativos para OpenBot</p>
+      <div class="eyes" aria-hidden="true">
+        <canvas></canvas>
+        <img src="./aira-eyes.png" width="718" height="304" alt="">
+      </div>
+      <h1 aria-label="Squad Aira Motion"><span class="word" aria-hidden="true">Squad</span><span class="word" aria-hidden="true">Aira</span><span class="break" aria-hidden="true"></span><span class="word" aria-hidden="true">Motion</span></h1>
+      <p class="tag">Pacote de agentes criativos para OpenBot</p>
     </header>
 
     <section class="download-panel" aria-label="Download do pacote">
@@ -186,7 +249,7 @@
         <video class="crew-video" width="1000" height="300" muted loop playsinline preload="none"
                aria-label="Quatro personagens laranja em pixel art"
                poster="./claude-code-crew-poster.png" src="./claude-code-crew.mp4"></video>
-        <button class="scene-pause" type="button" aria-pressed="false" aria-label="Pausar anima&#231;&#227;o" hidden>
+        <button class="scene-pause" type="button" aria-pressed="false" aria-label="Pausar animações" hidden>
           <span aria-hidden="true">&#8545;</span>
         </button>
       </div>
@@ -203,36 +266,6 @@
       </div>
     </section>
   </main>
-  <script>
-    const video = document.querySelector('.crew-video');
-    const pauseButton = document.querySelector('.scene-pause');
-    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-
-    function updatePauseButton() {
-      pauseButton.setAttribute('aria-pressed', video.paused);
-      pauseButton.firstElementChild.textContent = video.paused ? '\u25B6' : '\u2161';
-    }
-
-    function playAnimation() {
-      video.play().catch(updatePauseButton);
-    }
-
-    function applyMotionPreference() {
-      pauseButton.hidden = motionPreference.matches;
-      if (motionPreference.matches) video.pause();
-      else playAnimation();
-      updatePauseButton();
-    }
-
-    video.addEventListener('play', updatePauseButton);
-    video.addEventListener('pause', updatePauseButton);
-    pauseButton.addEventListener('click', () => {
-      if (video.paused) playAnimation();
-      else video.pause();
-    });
-
-    motionPreference.addEventListener('change', applyMotionPreference);
-    applyMotionPreference();
-  </script>
+  <script src="./app.js?v=eaff1cfb" defer></script>
 </body>
 </html>
