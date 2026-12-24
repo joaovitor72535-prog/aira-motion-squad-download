@@ -74,9 +74,9 @@
 
     header { text-align: center; margin-bottom: clamp(20px, 3.4vh, 42px); }
 
-    .eyes { position: relative; height: clamp(150px, 25vh, 270px); max-width: 640px; margin: 0 auto; }
-    .eyes canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; cursor: pointer; touch-action: manipulation; }
-    .eyes img { position: absolute; inset: 0; margin: auto; width: 62%; height: auto; filter: brightness(0) invert(1); }
+    .eyes { position: relative; height: clamp(168px, 27vh, 310px); max-width: 640px; margin: 0 auto; }
+    .eyes canvas { position: absolute; --up: clamp(14px, 2.6vh, 50px); inset: calc(var(--up) * -1) 0 auto; width: 100%; height: calc(100% + var(--up) + 10px); display: none; cursor: pointer; touch-action: manipulation; }
+    .eyes img { position: absolute; inset: 0; margin: auto; width: auto; height: 94%; max-width: 94%; object-fit: contain; }
     .eyes.is-3d canvas { display: block; }
     .eyes.is-3d img { display: none; }
 
@@ -232,7 +232,7 @@
     <header>
       <div class="eyes" aria-hidden="true">
         <canvas></canvas>
-        <img src="./aira-eyes.png" width="718" height="304" alt="">
+        <img src="./aira-eyes.png?v=2" width="800" height="415" alt="">
       </div>
       <h1 aria-label="Squad Aira Motion"><span class="word" aria-hidden="true">Squad</span><span class="word" aria-hidden="true">Aira</span><span class="break" aria-hidden="true"></span><span class="word" aria-hidden="true">Motion</span></h1>
       <p class="tag">Pacote de agentes criativos para OpenBot</p>
@@ -266,6 +266,6 @@
       </div>
     </section>
   </main>
-  <script src="./app.js?v=585841fa" defer></script>
+  <script src="./app.js?v=46ff48bf" defer></script>
 </body>
 </html>
