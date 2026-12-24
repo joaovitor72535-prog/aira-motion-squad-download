@@ -1,7 +1,6 @@
 // Marca da Aira em 3D: contorno original extrudado, com piscada, olhar e inclinação.
 import { Scene, PerspectiveCamera, WebGLRenderer, Group, Shape, Path, Vector2, ExtrudeGeometry, SphereGeometry,
-  MeshStandardMaterial, MeshBasicMaterial, Mesh, DirectionalLight, PointLight, PMREMGenerator, DoubleSide } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  ShaderMaterial, MeshBasicMaterial, Mesh, Vector3, DoubleSide } from 'three';
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import shapes from './shape.json';
 
@@ -26,21 +25,27 @@ function opening(hole) {
 
 export function createEyes(canvas) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.toneMappingExposure = 1;
   const scene = new Scene();
   const camera = new PerspectiveCamera(26, 2, 10, 5000);
-  const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.32;
-  pmrem.dispose();
-
-  const key = new DirectionalLight(0xffffff, 1.55); key.position.set(-260, 460, 260);
-  const rim = new DirectionalLight(0xffffff, 0.9); rim.position.set(300, -200, 160);
-  const glint = new PointLight(0xffffff, 26000, 700); glint.position.set(0, 0, 190);
-  scene.add(key, rim, glint);
-
-  const white = new MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.34, metalness: 0.3, side: DoubleSide });
-  const pupilMat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.14, metalness: 0.05 });
+  // Material próprio e curto: compila rápido mesmo em placa de vídeo simples.
+  const glint = { value: new Vector3(0, 0, 190) };
+  const shiny = (base, gloss) => new ShaderMaterial({
+    side: DoubleSide,
+    uniforms: { glint, base: { value: base }, gloss: { value: gloss } },
+    vertexShader: `varying vec3 n; varying vec3 w; varying vec3 e;
+      void main() { vec4 p = modelMatrix * vec4(position, 1.0); w = p.xyz; n = mat3(modelMatrix) * normal; e = cameraPosition - w; gl_Position = projectionMatrix * viewMatrix * p; }`,
+    fragmentShader: `varying vec3 n; varying vec3 w; varying vec3 e; uniform vec3 glint; uniform float base; uniform float gloss;
+      void main() {
+        vec3 N = normalize(n), E = normalize(e); if (dot(N, E) < 0.0) N = -N;
+        vec3 R = reflect(-E, N), G = glint - w; float near = 1.0 / (1.0 + dot(G, G) / 26000.0); G = normalize(G);
+        float light = base + 0.34 * max(dot(N, normalize(vec3(-0.45, 0.8, 0.45))), 0.0) + 0.1 * max(dot(N, vec3(0.7, -0.5, 0.5)), 0.0);
+        light += 0.2 * smoothstep(-0.1, 0.75, R.y) + 0.26 * near * max(dot(N, G), 0.0);
+        light += 0.55 * near * pow(max(dot(R, G), 0.0), gloss);
+        light *= 0.72 + 0.28 * abs(N.z);
+        gl_FragColor = vec4(vec3(min(light, 1.0)), 1.0);
+      }`,
+  });
+  const white = shiny(0.7, 26), pupilMat = shiny(0.72, 60);
   const black = new MeshBasicMaterial({ color: 0x080808 });
   const root = new Group(); scene.add(root);
   const eyes = []; let beak = null;
@@ -87,6 +92,8 @@ export function createEyes(canvas) {
   // Fecha rápido e abre um pouco mais devagar.
   const lid = (t) => (t < 0 || t > 0.3 ? 0 : t < 0.1 ? t / 0.1 : t < 0.14 ? 1 : 1 - (t - 0.14) / 0.16);
   const blink = (side = 0, delay = 0) => blinks.push({ start: time + delay, side });
+
+  renderer.compile(scene, camera);
 
   return {
     blink, state,
@@ -137,8 +144,8 @@ export function createEyes(canvas) {
         eye.group.rotation.z = eye.side * (0.035 * state.squint * 2 + Math.sin(time * 1.1) * 0.008);
       }
       if (beak) { beak.position.z = 10 + Math.sin(time * 1.6) * 3; beak.position.y = Math.sin(time * 1.25 - 0.7) * 2; }
-      glint.position.x = lerp(glint.position.x, pointer ? pointer.x * 320 : Math.sin(time * 0.8) * 320, ease);
-      glint.position.y = lerp(glint.position.y, pointer ? pointer.y * -160 : 60, ease);
+      glint.value.x = lerp(glint.value.x, pointer ? pointer.x * 320 : Math.sin(time * 0.8) * 320, ease);
+      glint.value.y = lerp(glint.value.y, pointer ? pointer.y * -160 : 60, ease);
       renderer.render(scene, camera);
     },
   };
