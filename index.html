@@ -93,30 +93,19 @@
       place-items: center;
       height: clamp(195px, 33vh, 320px);
       overflow: hidden;
-      isolation: isolate;
-      background: radial-gradient(ellipse at 50% 60%, #252525 0%, #101010 52%, #090909 90%);
+      background: #0e0e10;
     }
 
-    .stage::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: radial-gradient(circle, #ffffff50 0.8px, transparent 1.2px) center / 7px 7px;
-      mask-image: radial-gradient(ellipse at center, #0008, transparent 68%);
-    }
-
-    .stage::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      background: repeating-linear-gradient(0deg, transparent 0 3px, #0003 4px);
+    .crew-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
     }
 
     .scene-pause {
       position: absolute;
-      z-index: 2;
       right: 10px;
       bottom: 10px;
       min-width: 44px;
@@ -131,76 +120,6 @@
     }
 
     .scene-pause:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
-    .crew {
-      position: relative;
-      width: min(100% - 40px, 720px);
-      height: 100%;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: center;
-      isolation: isolate;
-    }
-
-    .crew::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: auto 0 21% 0;
-      height: 34%;
-      background:
-        linear-gradient(#ffffff16 1px, transparent 1px) 50% 0 / 100% 15px,
-        linear-gradient(90deg, #ffffff16 1px, transparent 1px) 50% 0 / 25px 100%;
-      mask-image: radial-gradient(ellipse, #000, transparent 73%);
-      transform: perspective(180px) rotateX(53deg);
-    }
-
-    .agent {
-      --stride: clamp(10px, 3vw, 44px);
-      --tempo: 5.8s;
-      --delay: -.4s;
-      position: relative;
-      display: grid;
-      place-items: center;
-      min-width: 0;
-      padding-bottom: 3px;
-      text-align: center;
-    }
-
-    .agent-motion { --tempo: 6.5s; --delay: -2.2s; }
-    .agent-hotel { --tempo: 5.3s; --delay: -3.5s; }
-    .agent svg { display: block; width: clamp(66px, 12vw, 142px); height: auto; overflow: visible; }
-    .agent-name {
-      margin-top: 12px;
-      color: #bebebe;
-      font: 10px/1.35 ui-monospace, Consolas, monospace;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
-    .walker { animation: patrol var(--tempo) var(--delay) linear infinite; }
-    .sprite { animation: steps .42s var(--delay) steps(2, end) infinite; }
-    .foot { animation: step .42s var(--delay) steps(2, end) infinite alternate; }
-    .foot.far { animation-delay: calc(var(--delay) - .42s); }
-    .prop { animation: gesture 2.1s var(--delay) steps(2, end) infinite; }
-    .blink { transform-box: fill-box; transform-origin: center; animation: blink var(--tempo) var(--delay) step-end infinite; }
-    .stage[data-paused] .crew * { animation-play-state: paused; }
-
-    @keyframes patrol {
-      0%, 100% { transform: translateX(calc(var(--stride) * -1)); }
-      50% { transform: translateX(var(--stride)); }
-    }
-
-    @keyframes steps { 50% { transform: translateY(-1px); } }
-    @keyframes step { to { transform: translateY(-2px); } }
-    @keyframes gesture {
-      0%, 55%, 90%, 100% { transform: translateY(0); }
-      70% { transform: translateY(-2px); }
-    }
-    @keyframes blink {
-      0%, 46%, 50%, 100% { transform: scaleY(1); }
-      47%, 48% { transform: scaleY(.22); }
-    }
 
     .panel-info {
       display: flex;
@@ -240,13 +159,10 @@
       .download-panel { border-radius: 20px; }
       .panel-info { flex-direction: column; align-items: stretch; gap: 16px; }
       .stage { height: clamp(180px, 49vw, 240px); }
-      .crew { width: calc(100% - 24px); }
-      .agent-name { font-size: 8px; letter-spacing: .035em; }
       .scene-pause { bottom: 6px; right: 7px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .crew * { animation: none !important; }
       .scene-pause { display: none; }
     }
   </style>
@@ -266,63 +182,13 @@
       </div>
 
       <div class="stage">
-        <div class="crew" role="group" aria-label="Agentes do Squad Aira Motion">
-          <div class="agent agent-copy">
-            <div class="walker" aria-hidden="true">
-              <svg viewBox="0 0 36 36" shape-rendering="crispEdges">
-                <path fill="#ffffff22" d="M8 34h20v1H8z"/>
-                <g class="sprite">
-                  <path class="foot far" fill="#888" d="M10 26h5v7H8v-2h2z"/>
-                  <path class="foot" fill="#ddd" d="M20 26h5v5h2v2h-7z"/>
-                  <path fill="#888" d="M10 9h14v2h4v14h-3v3H9v-2H6V12h4z"/>
-                  <path fill="#ddd" d="M10 9h14v3h2v12h-3v3H9v-3H6V13h4z"/>
-                  <path fill="#f7f7f7" d="M11 9V6h10v3h2v3H9V9z"/>
-                  <path fill="#141414" d="M9 15h14v2h2v5h-2v2H10v-2H8v-5h1z"/>
-                  <path class="blink" fill="#fff" d="M10 17h5v1h1v2h-4v-1h-2zm12 0h-5v1h-1v2h4v-1h2z"/>
-                  <g class="prop"><path fill="#111" stroke="#aaa" d="M2 18h10v12H2z"/><path fill="#eee" d="M4 20h6v2H4zm0 3h4v1H4zm0 3h6v1H4z"/></g>
-                </g>
-              </svg>
-            </div>
-            <span class="agent-name">Copywriter</span>
-          </div>
-          <div class="agent agent-motion">
-            <div class="walker" aria-hidden="true">
-              <svg viewBox="0 0 36 36" shape-rendering="crispEdges">
-                <path fill="#ffffff22" d="M8 34h20v1H8z"/>
-                <g class="sprite">
-                  <path class="foot far" fill="#9b9b9b" d="M10 26h5v7H8v-2h2z"/>
-                  <path class="foot" fill="#f1f1f1" d="M20 26h5v5h2v2h-7z"/>
-                  <path fill="#9b9b9b" d="M10 9h14v2h4v14h-3v3H9v-2H6V12h4z"/>
-                  <path fill="#f1f1f1" d="M10 9h14v3h2v12h-3v3H9v-3H6V13h4z"/>
-                  <path fill="#f7f7f7" d="M13 9V4h2V2h3v4h-2v3z"/>
-                  <path fill="#141414" d="M9 15h14v2h2v5h-2v2H10v-2H8v-5h1z"/>
-                  <path class="blink" fill="#fff" d="M10 17h5v1h1v2h-4v-1h-2zm12 0h-5v1h-1v2h4v-1h2z"/>
-                  <g class="prop"><path fill="#161616" stroke="#bbb" d="M23 18h12v10H23z"/><path fill="#eee" d="M25 20h2v2h-2zm7 0h1v2h-1zm-7 4h2v2h-2zm7 0h1v2h-1zm-4-3h2v1h2v2h-2v1h-2z"/></g>
-                </g>
-              </svg>
-            </div>
-            <span class="agent-name">Motion Design</span>
-          </div>
-          <div class="agent agent-hotel">
-            <div class="walker" aria-hidden="true">
-              <svg viewBox="0 0 36 36" shape-rendering="crispEdges">
-                <path fill="#ffffff22" d="M8 34h20v1H8z"/>
-                <g class="sprite">
-                  <path class="foot far" fill="#777" d="M10 26h5v7H8v-2h2z"/>
-                  <path class="foot" fill="#c8c8c8" d="M20 26h5v5h2v2h-7z"/>
-                  <path fill="#777" d="M10 9h14v2h4v14h-3v3H9v-2H6V12h4z"/>
-                  <path fill="#c8c8c8" d="M10 9h14v3h2v12h-3v3H9v-3H6V13h4z"/>
-                  <path fill="#f7f7f7" d="M7 14h3v-3h3V8h8v2h3v3h3v3H7z"/>
-                  <path fill="#141414" d="M9 15h14v2h2v5h-2v2H10v-2H8v-5h1z"/>
-                  <path class="blink" fill="#fff" d="M10 17h5v1h1v2h-4v-1h-2zm12 0h-5v1h-1v2h4v-1h2z"/>
-                  <g class="prop"><path fill="#171717" stroke="#aaa" d="M24 20h10v9H24z"/><path fill="#eee" d="M26 19h6v3h-6zm1 5h4v1h-4zm0 2h3v1h-3z"/></g>
-                </g>
-              </svg>
-            </div>
-            <span class="agent-name">Hotelista</span>
-          </div>
-        </div>
-        <button class="scene-pause" type="button" aria-pressed="false" aria-label="Pausar anima&#231;&#227;o" hidden><span aria-hidden="true">&#8545;</span></button>
+        <!-- Crew artwork from https://osantosslucas.site/ -->
+        <video class="crew-video" width="1000" height="300" muted loop playsinline preload="none"
+               aria-label="Quatro personagens laranja em pixel art"
+               poster="./claude-code-crew-poster.png" src="./claude-code-crew.mp4"></video>
+        <button class="scene-pause" type="button" aria-pressed="false" aria-label="Pausar anima&#231;&#227;o" hidden>
+          <span aria-hidden="true">&#8545;</span>
+        </button>
       </div>
 
       <div class="panel-info">
@@ -338,16 +204,35 @@
     </section>
   </main>
   <script>
+    const video = document.querySelector('.crew-video');
     const pauseButton = document.querySelector('.scene-pause');
-    const stage = pauseButton.closest('.stage');
+    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
+    function updatePauseButton() {
+      pauseButton.setAttribute('aria-pressed', video.paused);
+      pauseButton.firstElementChild.textContent = video.paused ? '\u25B6' : '\u2161';
+    }
+
+    function playAnimation() {
+      video.play().catch(updatePauseButton);
+    }
+
+    function applyMotionPreference() {
+      pauseButton.hidden = motionPreference.matches;
+      if (motionPreference.matches) video.pause();
+      else playAnimation();
+      updatePauseButton();
+    }
+
+    video.addEventListener('play', updatePauseButton);
+    video.addEventListener('pause', updatePauseButton);
     pauseButton.addEventListener('click', () => {
-      const paused = stage.toggleAttribute('data-paused');
-      pauseButton.setAttribute('aria-pressed', paused);
-      pauseButton.firstElementChild.textContent = paused ? '\u25B6' : '\u2161';
+      if (video.paused) playAnimation();
+      else video.pause();
     });
 
-    pauseButton.hidden = false;
+    motionPreference.addEventListener('change', applyMotionPreference);
+    applyMotionPreference();
   </script>
 </body>
 </html>
