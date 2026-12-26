@@ -207,6 +207,41 @@
       white-space: nowrap;
     }
 
+    .download-area { min-width: 0; }
+
+    .install-tutorial {
+      margin-top: 10px;
+      border: 1px solid #303030;
+      border-radius: 14px;
+      background: #101010;
+    }
+
+    .loading .install-tutorial { visibility: hidden; }
+
+    .install-tutorial summary {
+      padding: 12px 16px;
+      color: #f1f1f1;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .install-tutorial summary:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+      border-radius: inherit;
+    }
+
+    .install-tutorial video {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 75svh;
+      aspect-ratio: 16 / 9;
+      border-radius: 0 0 13px 13px;
+      background: #080808;
+    }
+
     .download svg { width: 19px; height: 19px; }
     .download:disabled { cursor: not-allowed; }
     a.download:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
@@ -229,6 +264,16 @@
       .panel-info > div { min-height: 42px; padding-right: 54px; }
       .file-name { font-size: 17px; line-height: 1.2; }
       .file-note { margin-top: 3px; font-size: 13px; line-height: 1.4; }
+    }
+
+    @media (max-width: 580px) and (max-height: 620px) {
+      .eyes { height: clamp(80px, 20svh, 124px); }
+    }
+
+    @media (min-width: 581px) and (min-height: 641px) and (max-height: 900px) {
+      main { padding-bottom: 20px; }
+      .eyes { height: 24svh; }
+      .stage { height: 23svh; }
     }
 
     /* janela baixa no computador */
@@ -272,6 +317,7 @@
       <p class="tag">Pacote de agentes criativos para OpenBot</p>
     </header>
 
+    <div class="download-area">
     <section class="download-panel" aria-label="Download do pacote">
       <div class="panel-bar">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -300,6 +346,14 @@
         </a>
       </div>
     </section>
+    <details class="install-tutorial">
+      <summary>Como instalar o squad</summary>
+      <video controls playsinline preload="none" width="1920" height="1080" aria-label="Vídeo: como instalar o squad">
+        <source src="./como-instalar-o-squad.mp4" type="video/mp4">
+        <a href="./como-instalar-o-squad.mp4">Abrir o vídeo de instalação</a>
+      </video>
+    </details>
+    </div>
   </main>
   <dialog id="setup-dialog" aria-labelledby="setup-title" style="box-sizing:border-box;width:min(92vw,650px);max-height:90dvh;padding:clamp(16px,4vw,28px);border:1px solid #3b3b3b;border-radius:20px;background:#161616;color:#f1f1f1;box-shadow:0 0 0 100vmax #000b;font:inherit">
     <h2 id="setup-title" style="margin:0 0 8px;font-size:1.35rem">Configure seu Squad no OpenBot</h2>
@@ -317,6 +371,12 @@
     <p id="copy-setup-status" role="status" style="min-height:1.3em;margin:8px 0 0;color:#bdbdbd"></p>
   </dialog>
   <script>
+    const tutorial = document.querySelector('.install-tutorial');
+    const tutorialVideo = tutorial.querySelector('video');
+    tutorial.addEventListener('toggle', () => {
+      if (!tutorial.open) tutorialVideo.pause();
+    });
+
     const setupDialog = document.getElementById('setup-dialog');
     const setupPrompt = document.getElementById('setup-prompt');
     const copySetupStatus = document.getElementById('copy-setup-status');
