@@ -292,6 +292,7 @@
         <div>
           <p class="file-name">Squad Aira Motion.zip</p>
           <p class="file-note" id="download-status">Acesso restrito no Google Drive.</p>
+          <button id="open-setup" type="button" aria-haspopup="dialog" aria-controls="setup-dialog" style="padding:4px 0;border:0;background:none;color:#f1f1f1;font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer">Prompt de configuração</button>
         </div>
         <a class="download" href="https://drive.google.com/file/d/1Lb1GV98phoyhIOjDHKL98Vp0RHJWYbNM/view" aria-describedby="download-status">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -300,6 +301,40 @@
       </div>
     </section>
   </main>
+  <dialog id="setup-dialog" aria-labelledby="setup-title" style="box-sizing:border-box;width:min(92vw,650px);max-height:90dvh;padding:clamp(16px,4vw,28px);border:1px solid #3b3b3b;border-radius:20px;background:#161616;color:#f1f1f1;box-shadow:0 0 0 100vmax #000b;font:inherit">
+    <h2 id="setup-title" style="margin:0 0 8px;font-size:1.35rem">Configure seu Squad no OpenBot</h2>
+    <p id="setup-help" style="margin:0 0 14px;color:#bdbdbd">Depois de importar o ZIP, copie a mensagem e cole no chat do OpenBot.</p>
+    <textarea id="setup-prompt" aria-label="Mensagem para o OpenBot" aria-describedby="setup-help" readonly style="box-sizing:border-box;width:100%;height:min(37dvh,270px);padding:12px;border:1px solid #555;border-radius:10px;background:#0b0b0b;color:inherit;font:inherit;line-height:1.45;resize:vertical">Olá! Sou novo no Squad Aira Motion e acabei de importar o pacote no OpenBot. Me acompanhe na configuração inicial, uma etapa por vez, e confirme comigo antes de passar para a próxima.
+
+1. Confira se o canal do Squad e os três agentes foram importados. Explique em linguagem simples o papel de cada um e onde vou conversar com o Squad.
+2. Abra o ChatGPT e o ElevenLabs no próprio navegador do OpenBot. Confira se já estou conectado à conta certa em cada serviço. Quando eu precisar entrar ou confirmar a autenticação, deixe que eu faça isso na página oficial. Não peça senhas, códigos de acesso ou chaves no chat.
+3. Confira o que está disponível nas contas para o nosso fluxo de produção. Se alguma função realmente precisar de uma chave de API, explique para que serve e me guie pelo cadastro seguro do OpenBot. Antes de ativar qualquer recurso pago ou usar créditos, peça minha autorização.
+4. Confirme o que ficou pronto e o que ainda depende de mim. Quando terminarmos a configuração, eu te explico qual é o primeiro vídeo que quero fazer. Aí você me ajuda a transformar a ideia num briefing e combinar o próximo passo com o Squad.</textarea>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">
+      <button id="copy-setup" class="download" type="button">Copiar prompt</button>
+      <form method="dialog"><button type="submit" style="padding:10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer">Fechar</button></form>
+    </div>
+    <p id="copy-setup-status" role="status" style="min-height:1.3em;margin:8px 0 0;color:#bdbdbd"></p>
+  </dialog>
+  <script>
+    const setupDialog = document.getElementById('setup-dialog');
+    const setupPrompt = document.getElementById('setup-prompt');
+    const copySetupStatus = document.getElementById('copy-setup-status');
+    document.getElementById('open-setup').addEventListener('click', () => {
+      copySetupStatus.textContent = '';
+      setupDialog.showModal();
+    });
+    document.getElementById('copy-setup').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(setupPrompt.value);
+        copySetupStatus.textContent = 'Prompt copiado.';
+      } catch {
+        setupPrompt.focus();
+        setupPrompt.select();
+        copySetupStatus.textContent = 'Texto selecionado. Use o comando Copiar do seu aparelho.';
+      }
+    });
+  </script>
   <script src="./app.js?v=46ff48bf" defer></script>
 </body>
 </html>
