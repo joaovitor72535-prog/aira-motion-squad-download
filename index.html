@@ -210,37 +210,85 @@
     .download-area { min-width: 0; }
 
     .install-tutorial {
-      margin-top: 10px;
-      border: 1px solid #303030;
-      border-radius: 14px;
-      background: #101010;
+      min-width: 0;
+      margin-top: clamp(24px, 4vw, 46px);
     }
 
     .loading .install-tutorial { visibility: hidden; }
 
-    .install-tutorial summary {
-      padding: 12px 16px;
-      color: #f1f1f1;
-      font-size: 14px;
-      font-weight: 650;
-      cursor: pointer;
+    .install-player {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #353535;
+      border-radius: clamp(16px, 3vw, 25px);
+      background: #101010;
+      box-shadow: 0 22px 56px #0009;
     }
 
-    .install-tutorial summary:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-      border-radius: inherit;
-    }
-
-    .install-tutorial video {
+    .install-player video {
       display: block;
       width: 100%;
       height: auto;
-      max-height: 75svh;
       aspect-ratio: 16 / 9;
-      border-radius: 0 0 13px 13px;
       background: #080808;
     }
+
+    .install-sound {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      top: clamp(10px, 2.5vw, 20px);
+      right: clamp(10px, 2.5vw, 20px);
+      min-height: 44px;
+      padding: 10px 16px;
+      gap: 8px;
+      background: #111;
+      color: #fff;
+      border: 1px solid #ffffff55;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      box-shadow: 0 4px 20px #0005;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .install-sound:hover { background: #fff; color: #111; }
+    .install-sound svg { width: 18px; height: 18px; }
+    .install-sound:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .install-sound[hidden] { display: none; }
+
+    .install-tutorial h2 {
+      margin: clamp(24px, 4vw, 44px) 0 16px;
+      font-size: clamp(24px, 4vw, 38px);
+      letter-spacing: -.045em;
+    }
+
+    .install-steps {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+      list-style: none;
+    }
+
+    .install-steps li {
+      padding: 18px;
+      border: 1px solid #2d2d2d;
+      border-radius: 16px;
+      background: #101010;
+    }
+
+    .install-step-number {
+      color: #bcbcbc;
+      font: 12px/1.3 ui-monospace, Consolas, monospace;
+    }
+
+    .install-steps h3 { margin: 10px 0 6px; font-size: 16px; }
+    .install-steps p { margin: 0; color: #c2c2c2; font-size: 14px; line-height: 1.55; }
 
     .download svg { width: 19px; height: 19px; }
     .download:disabled { cursor: not-allowed; }
@@ -297,10 +345,12 @@
       .crew-video { position: static; }
       .scene-pause { top: auto; right: 14px; bottom: 78px; }
       .panel-info { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+      .install-tutorial { grid-column: 1 / -1; margin-top: 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .scene-pause { display: none; }
+      .install-sound { transition: none; }
     }
   </style>
 </head>
@@ -346,14 +396,29 @@
         </a>
       </div>
     </section>
-    <details class="install-tutorial">
-      <summary>Como instalar o squad</summary>
-      <video controls playsinline preload="none" width="1920" height="1080" aria-label="Vídeo: como instalar o squad">
-        <source src="./como-instalar-o-squad.mp4" type="video/mp4">
-        <a href="./como-instalar-o-squad.mp4">Abrir o vídeo de instalação</a>
-      </video>
-    </details>
     </div>
+    <section class="install-tutorial" aria-labelledby="install-title">
+      <div class="install-player">
+        <video id="install-video" controls muted playsinline preload="none" width="1920" height="1080" poster="./instalacao-poster.webp" aria-label="Vídeo: como instalar o squad" tabindex="0">
+          <source src="./como-instalar-o-squad.mp4" type="video/mp4">
+          <a href="./como-instalar-o-squad.mp4">Abrir o vídeo de instalação</a>
+        </video>
+        <button class="install-sound" type="button" aria-controls="install-video" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+          Ativar som
+        </button>
+      </div>
+
+      <h2 id="install-title">Como instalar o squad</h2>
+      <ol class="install-steps" role="list">
+        <li><span class="install-step-number" aria-hidden="true">01</span><h3>Baixe o arquivo</h3><p>Clique em <strong>Baixar o squad</strong> e salve o ZIP no computador.</p></li>
+        <li><span class="install-step-number" aria-hidden="true">02</span><h3>Importe no OpenBot</h3><p>Abra <strong>Configurações de servidor</strong>, escolha <strong>Importar neste servidor</strong> e selecione o ZIP.</p></li>
+        <li><span class="install-step-number" aria-hidden="true">03</span><h3>Entre no chat do squad</h3><p>Depois da importação, abra o canal do Squad Aira Motion no OpenBot.</p></li>
+        <li><span class="install-step-number" aria-hidden="true">04</span><h3>Conecte suas contas</h3><p>Abra a barra lateral do OpenBot e use o navegador integrado para entrar no ChatGPT e no ElevenLabs.</p></li>
+        <li><span class="install-step-number" aria-hidden="true">05</span><h3>Envie o prompt</h3><p>Abra <strong>Prompt de configuração</strong> nesta página, copie a mensagem e cole no chat do squad.</p></li>
+        <li><span class="install-step-number" aria-hidden="true">06</span><h3>Peça seu primeiro vídeo</h3><p>Quando o squad confirmar que a configuração está pronta, conte a ideia do vídeo que você quer produzir.</p></li>
+      </ol>
+    </section>
   </main>
   <dialog id="setup-dialog" aria-labelledby="setup-title" style="box-sizing:border-box;width:min(92vw,650px);max-height:90dvh;padding:clamp(16px,4vw,28px);border:1px solid #3b3b3b;border-radius:20px;background:#161616;color:#f1f1f1;box-shadow:0 0 0 100vmax #000b;font:inherit">
     <h2 id="setup-title" style="margin:0 0 8px;font-size:1.35rem">Configure seu Squad no OpenBot</h2>
@@ -371,10 +436,49 @@
     <p id="copy-setup-status" role="status" style="min-height:1.3em;margin:8px 0 0;color:#bdbdbd"></p>
   </dialog>
   <script>
-    const tutorial = document.querySelector('.install-tutorial');
-    const tutorialVideo = tutorial.querySelector('video');
-    tutorial.addEventListener('toggle', () => {
-      if (!tutorial.open) tutorialVideo.pause();
+    const tutorialVideo = document.getElementById('install-video');
+    const soundButton = document.querySelector('.install-sound');
+    const scenePause = document.querySelector('.scene-pause');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let videoInView = false;
+    let soundRequested = false;
+
+    function syncPreview() {
+      if (soundRequested) return;
+      if (videoInView && !reducedMotion.matches && scenePause.getAttribute('aria-pressed') !== 'true') {
+        tutorialVideo.play().catch(() => {});
+      } else {
+        tutorialVideo.pause();
+      }
+    }
+
+    tutorialVideo.controls = false;
+    tutorialVideo.loop = true;
+    soundButton.hidden = false;
+    new IntersectionObserver(([entry]) => {
+      videoInView = entry.isIntersecting;
+      syncPreview();
+    }, { threshold: 0.12 }).observe(tutorialVideo);
+    reducedMotion.addEventListener('change', syncPreview);
+    new MutationObserver(syncPreview).observe(scenePause, { attributeFilter: ['aria-pressed'] });
+
+    soundButton.addEventListener('click', async () => {
+      if (soundRequested) return;
+      soundRequested = true;
+      tutorialVideo.currentTime = 0;
+      tutorialVideo.muted = false;
+      tutorialVideo.loop = false;
+      try {
+        await tutorialVideo.play();
+        tutorialVideo.controls = true;
+        if (document.activeElement === soundButton) tutorialVideo.focus({ preventScroll: true });
+        soundButton.hidden = true;
+      } catch {
+        soundRequested = false;
+        tutorialVideo.muted = true;
+        tutorialVideo.loop = true;
+        syncPreview();
+      }
     });
 
     const setupDialog = document.getElementById('setup-dialog');
