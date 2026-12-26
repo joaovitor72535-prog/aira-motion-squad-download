@@ -259,28 +259,81 @@
     .install-sound:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .install-sound[hidden] { display: none; }
 
-    .install-guide {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-      gap: clamp(20px, 5vw, 56px);
-      margin-block: clamp(18px, 4vw, 32px) 12px;
-      padding: clamp(18px, 4vw, 44px);
+    .setup-terminal, .install-guide {
+      margin-top: clamp(14px, 3vw, 24px);
       border: 1px solid #303030;
-      border-radius: clamp(16px, 3vw, 25px);
-      background: linear-gradient(145deg, #181818, #101010 60%);
+      border-radius: 16px;
+      background: #101010;
     }
 
-    .install-guide h2 {
-      margin: 0;
-      font-size: clamp(28px, 4.8vw, 54px);
-      line-height: .99;
-      letter-spacing: -.055em;
-      text-wrap: balance;
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px clamp(12px, 3vw, 22px);
+      border-bottom: 1px solid #303030;
+      background: #181818;
+      border-radius: 15px 15px 0 0;
     }
+
+    .terminal-bar h2 {
+      margin: 0;
+      font: 650 clamp(13px, 3.5vw, 15px)/1.4 ui-monospace, Consolas, monospace;
+    }
+
+    .terminal-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid #555;
+      border-radius: 8px;
+      background: #222;
+      color: #fafafa;
+      font: 650 13px/1.2 ui-monospace, Consolas, monospace;
+      cursor: pointer;
+    }
+
+    .terminal-copy:hover { background: #353535; }
+    .terminal-copy svg, .guide-arrow { width: 16px; height: 16px; flex: none; }
+    .terminal-copy:focus-visible, .install-guide summary:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    .terminal-content { padding: clamp(14px, 3vw, 24px); }
+    .terminal-help { margin: 0 0 14px; color: #c2c2c2; font-size: 14px; }
+
+    .terminal-content pre {
+      margin: 0;
+      color: #efefef;
+      font: 13px/1.65 ui-monospace, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .terminal-status { margin: 0 0 10px; color: #e0e0e0; font-size: 13px; }
+    .terminal-status:empty { margin: 0; }
+
+    .install-guide summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px clamp(14px, 3vw, 24px);
+      border-radius: inherit;
+      font-weight: 700;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .install-guide summary::-webkit-details-marker { display: none; }
+    .install-guide[open] .guide-arrow { transform: rotate(180deg); }
 
     .install-steps {
       margin: 0;
-      padding: 0;
+      padding: 0 clamp(14px, 3vw, 24px) 16px;
       list-style: none;
     }
 
@@ -308,11 +361,6 @@
     .install-steps h3 { margin: 2px 0 0; font-size: 16px; }
     .install-steps p { margin: 0; color: #c2c2c2; font-size: 14px; line-height: 1.5; }
     .install-steps li:last-child { padding-bottom: 0; }
-
-    @media (max-width: 640px) {
-      .install-guide { grid-template-columns: minmax(0, 1fr); }
-      .install-guide h2 { text-wrap: wrap; }
-    }
 
     .download svg { width: 19px; height: 19px; }
     .download:disabled { cursor: not-allowed; }
@@ -412,7 +460,6 @@
         <div>
           <p class="file-name">Squad Aira Motion.zip</p>
           <p class="file-note" id="download-status">Acesso restrito no Google Drive.</p>
-          <button id="open-setup" type="button" aria-haspopup="dialog" aria-controls="setup-dialog" style="padding:4px 0;border:0;background:none;color:#f1f1f1;font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer">Prompt de configuração</button>
         </div>
         <a class="download" href="https://drive.google.com/file/d/1Lb1GV98phoyhIOjDHKL98Vp0RHJWYbNM/view" aria-describedby="download-status">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -421,7 +468,7 @@
       </div>
     </section>
     </div>
-    <section class="install-tutorial" aria-labelledby="install-title">
+    <section class="install-tutorial" aria-label="Instalação do squad">
       <div class="install-player">
         <video id="install-video" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" width="1920" height="1080" poster="./instalacao-poster.webp" aria-label="Vídeo: como instalar o squad">
           <source src="./como-instalar-o-squad.mp4" type="video/mp4">
@@ -436,34 +483,42 @@
         </button>
       </div>
 
-      <div class="install-guide">
-      <h2 id="install-title">Como instalar o squad</h2>
-      <ol class="install-steps" role="list">
-        <li><span class="install-step-number" aria-hidden="true">01</span><h3>Baixe o arquivo</h3><p>Clique em <strong>Baixar o squad</strong> e salve o ZIP no computador.</p></li>
-        <li><span class="install-step-number" aria-hidden="true">02</span><h3>Importe no OpenBot</h3><p>Abra <strong>Configurações de servidor</strong>, escolha <strong>Importar neste servidor</strong> e selecione o ZIP.</p></li>
-        <li><span class="install-step-number" aria-hidden="true">03</span><h3>Entre no chat do squad</h3><p>Depois da importação, abra o canal do Squad Aira Motion no OpenBot.</p></li>
-        <li><span class="install-step-number" aria-hidden="true">04</span><h3>Conecte suas contas</h3><p>Abra a barra lateral do OpenBot e use o navegador integrado para entrar no ChatGPT e no ElevenLabs.</p></li>
-        <li><span class="install-step-number" aria-hidden="true">05</span><h3>Envie o prompt</h3><p>Abra <strong>Prompt de configuração</strong> nesta página, copie a mensagem e cole no chat do squad.</p></li>
-        <li><span class="install-step-number" aria-hidden="true">06</span><h3>Peça seu primeiro vídeo</h3><p>Quando o squad confirmar que a configuração está pronta, conte a ideia do vídeo que você quer produzir.</p></li>
-      </ol>
-      </div>
-    </section>
-  </main>
-  <dialog id="setup-dialog" aria-labelledby="setup-title" style="box-sizing:border-box;width:min(92vw,650px);max-height:90dvh;padding:clamp(16px,4vw,28px);border:1px solid #3b3b3b;border-radius:20px;background:#161616;color:#f1f1f1;box-shadow:0 0 0 100vmax #000b;font:inherit">
-    <h2 id="setup-title" style="margin:0 0 8px;font-size:1.35rem">Configure seu Squad no OpenBot</h2>
-    <p id="setup-help" style="margin:0 0 14px;color:#bdbdbd">Depois de importar o ZIP, copie a mensagem e cole no chat do OpenBot.</p>
-    <textarea id="setup-prompt" aria-label="Mensagem para o OpenBot" aria-describedby="setup-help" readonly style="box-sizing:border-box;width:100%;height:min(37dvh,270px);padding:12px;border:1px solid #555;border-radius:10px;background:#0b0b0b;color:inherit;font:inherit;line-height:1.45;resize:vertical">Olá! Sou novo no Squad Aira Motion e acabei de importar o pacote no OpenBot. Me acompanhe na configuração inicial, uma etapa por vez, e confirme comigo antes de passar para a próxima.
+      <section class="setup-terminal" aria-labelledby="setup-title">
+        <div class="terminal-bar">
+          <h2 id="setup-title"><span aria-hidden="true">&gt;_ </span>Prompt de configuração</h2>
+          <button id="copy-setup" class="terminal-copy" type="button" aria-label="Copiar prompt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+            Copiar
+          </button>
+        </div>
+        <div class="terminal-content">
+          <p class="terminal-status" id="copy-setup-status" role="status"></p>
+          <p class="terminal-help">Depois de importar o ZIP, cole esta mensagem no chat do squad no OpenBot.</p>
+          <pre id="setup-prompt">Olá! Sou novo no Squad Aira Motion e acabei de importar o pacote no OpenBot. Me acompanhe na configuração inicial, uma etapa por vez, e confirme comigo antes de passar para a próxima.
 
 1. Confira se o canal do Squad e os três agentes foram importados. Explique em linguagem simples o papel de cada um e onde vou conversar com o Squad.
 2. Abra o ChatGPT e o ElevenLabs no próprio navegador do OpenBot. Confira se já estou conectado à conta certa em cada serviço. Quando eu precisar entrar ou confirmar a autenticação, deixe que eu faça isso na página oficial. Não peça senhas, códigos de acesso ou chaves no chat.
 3. Confira o que está disponível nas contas para o nosso fluxo de produção. Se alguma função realmente precisar de uma chave de API, explique para que serve e me guie pelo cadastro seguro do OpenBot. Antes de ativar qualquer recurso pago ou usar créditos, peça minha autorização.
-4. Confirme o que ficou pronto e o que ainda depende de mim. Quando terminarmos a configuração, eu te explico qual é o primeiro vídeo que quero fazer. Aí você me ajuda a transformar a ideia num briefing e combinar o próximo passo com o Squad.</textarea>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">
-      <button id="copy-setup" class="download" type="button">Copiar prompt</button>
-      <form method="dialog"><button type="submit" style="padding:10px;border:0;background:none;color:inherit;font:inherit;cursor:pointer">Fechar</button></form>
-    </div>
-    <p id="copy-setup-status" role="status" style="min-height:1.3em;margin:8px 0 0;color:#bdbdbd"></p>
-  </dialog>
+4. Confirme o que ficou pronto e o que ainda depende de mim. Quando terminarmos a configuração, eu te explico qual é o primeiro vídeo que quero fazer. Aí você me ajuda a transformar a ideia num briefing e combinar o próximo passo com o Squad.</pre>
+        </div>
+      </section>
+
+      <details class="install-guide">
+        <summary>
+          Passo a passo escrito
+          <svg class="guide-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <ol class="install-steps" role="list">
+          <li><span class="install-step-number" aria-hidden="true">01</span><h3>Baixe o arquivo</h3><p>Clique em <strong>Baixar o squad</strong> e salve o ZIP no computador.</p></li>
+          <li><span class="install-step-number" aria-hidden="true">02</span><h3>Importe no OpenBot</h3><p>Abra <strong>Configurações de servidor</strong>, escolha <strong>Importar neste servidor</strong> e selecione o ZIP.</p></li>
+          <li><span class="install-step-number" aria-hidden="true">03</span><h3>Entre no chat do squad</h3><p>Depois da importação, abra o canal do Squad Aira Motion no OpenBot.</p></li>
+          <li><span class="install-step-number" aria-hidden="true">04</span><h3>Conecte suas contas</h3><p>Abra a barra lateral do OpenBot e use o navegador integrado para entrar no ChatGPT e no ElevenLabs.</p></li>
+          <li><span class="install-step-number" aria-hidden="true">05</span><h3>Envie o prompt</h3><p>Copie o <strong>Prompt de configuração</strong> acima e cole a mensagem no chat do squad.</p></li>
+          <li><span class="install-step-number" aria-hidden="true">06</span><h3>Peça seu primeiro vídeo</h3><p>Quando o squad confirmar que a configuração está pronta, conte a ideia do vídeo que você quer produzir.</p></li>
+        </ol>
+      </details>
+    </section>
+  </main>
   <script>
     const tutorialVideo = document.getElementById('install-video');
     const soundButton = document.querySelector('.install-sound');
@@ -508,20 +563,18 @@
       }
     });
 
-    const setupDialog = document.getElementById('setup-dialog');
     const setupPrompt = document.getElementById('setup-prompt');
     const copySetupStatus = document.getElementById('copy-setup-status');
-    document.getElementById('open-setup').addEventListener('click', () => {
-      copySetupStatus.textContent = '';
-      setupDialog.showModal();
-    });
     document.getElementById('copy-setup').addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(setupPrompt.value);
+        await navigator.clipboard.writeText(setupPrompt.textContent);
         copySetupStatus.textContent = 'Prompt copiado.';
       } catch {
-        setupPrompt.focus();
-        setupPrompt.select();
+        const range = document.createRange();
+        range.selectNodeContents(setupPrompt);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
         copySetupStatus.textContent = 'Texto selecionado. Use o comando Copiar do seu aparelho.';
       }
     });
